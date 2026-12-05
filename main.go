@@ -387,7 +387,12 @@ func main() {
 		ctx, cancel := context.WithCancel(r.Context())
 		defer cancel()
 
-		// Ultra-low-latency FFmpeg pipeline
+		qsvDecoder := "hevc_qsv"
+		if inputCodec == "h264" {
+			qsvDecoder = "h264_qsv"
+		}
+
+		// Ultra-low-latency Intel QSV hardware pipeline
 		cmd := exec.CommandContext(ctx, "ffmpeg",
 			"-hide_banner",
 			"-loglevel", "error",
@@ -397,22 +402,26 @@ func main() {
 			"-err_detect", "careful",
 			"-probesize", "65536",
 			"-analyzeduration", "0",
+			"-init_hw_device", "vaapi=va:/dev/dri/renderD128",
+			"-init_hw_device", "qsv=qs@va",
+			"-filter_hw_device", "qs",
+			"-hwaccel", "qsv",
+			"-hwaccel_output_format", "qsv",
 			"-f", inputCodec,
+			"-c:v", qsvDecoder,
 			"-i", "pipe:0",
-			"-vf", "scale=1280:-2:flags=bicubic",
-			"-c:v", "libx264",
-			"-pix_fmt", "yuv420p",
+			"-vf", "scale_qsv=w=1280:h=-2:format=nv12",
+			"-c:v", "h264_qsv",
 			"-profile:v", "baseline",
-			"-level:v", "3.1",
-			"-preset", "ultrafast",
-			"-tune", "zerolatency",
-			"-threads", "1",
-			"-crf", "20",
+			"-preset", "veryfast",
+			"-bf", "0",
+			"-look_ahead", "0",
+			"-async_depth", "1",
+			"-b:v", "2500k",
 			"-maxrate", "4000k",
 			"-bufsize", "2000k",
 			"-g", "30",
 			"-keyint_min", "30",
-			"-sc_threshold", "0",
 			"-f", "h264",
 			"pipe:1",
 		)
