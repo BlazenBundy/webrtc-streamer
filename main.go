@@ -17,9 +17,9 @@
 		"sync"
 		"time"
 
-		"github.com/pion/webrtc/v5"
-		"github.com/pion/webrtc/v5/pkg/media"
-		"github.com/pion/webrtc/v5/pkg/media/h264reader"
+		"github.com/pion/webrtc/v4"
+		"github.com/pion/webrtc/v4/pkg/media"
+		"github.com/pion/webrtc/v4/pkg/media/h264reader"
 	)
 
 	var (
