@@ -387,11 +387,6 @@ func main() {
 		ctx, cancel := context.WithCancel(r.Context())
 		defer cancel()
 
-		qsvDecoder := "hevc_qsv"
-		if inputCodec == "h264" {
-			qsvDecoder = "h264_qsv"
-		}
-
 		// Ultra-low-latency FFmpeg pipeline (single-slice Constrained Baseline for WebRTC)
 		cmd := exec.CommandContext(ctx, "ffmpeg",
 			"-hide_banner",
