@@ -410,7 +410,7 @@ func main() {
 			"-f", inputCodec,
 			"-c:v", qsvDecoder,
 			"-i", "pipe:0",
-			"-vf", "scale_qsv=w=1280:h=-2:format=nv12",
+			"-vf", "scale_qsv=w=1280:h=-1:format=nv12",
 			"-c:v", "h264_qsv",
 			"-profile:v", "baseline",
 			"-preset", "veryfast",
