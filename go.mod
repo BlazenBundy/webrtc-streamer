@@ -1,5 +1,5 @@
 module webrtc-streamer
 
-go 1.23
+go 1.26
 
-require github.com/pion/webrtc/v4 v4.0.0
+require github.com/pion/webrtc/v5 v5.0.0

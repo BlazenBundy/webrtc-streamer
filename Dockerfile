@@ -1,11 +1,12 @@
-# cache-bust-124
-# Stage 1: Build the Go binary
-FROM golang:1.23-bookworm AS builder
+# Stage 1: Build the Go binary with Go 1.26+ (PQC TLS 1.3 + Pion WebRTC v5)
+FROM golang:1.26-bookworm AS builder
 WORKDIR /app
+
 COPY go.mod ./
 COPY main.go ./
+
 RUN go mod tidy
-RUN CGO_ENABLED=0 GOOS=linux go build -o stream-server main.go
+RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o stream-server main.go
 
 # Stage 2: Lightweight runtime with FFmpeg & Intel QSV Drivers
 FROM debian:bookworm-slim
@@ -30,5 +31,7 @@ RUN sed -i 's/Components: main/Components: main contrib non-free non-free-firmwa
 WORKDIR /app
 COPY --from=builder /app/stream-server .
 
-EXPOSE 8080
+EXPOSE 8080/tcp
+EXPOSE 8443/udp
+
 CMD ["./stream-server"]
